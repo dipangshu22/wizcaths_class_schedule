@@ -104,9 +104,43 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;borde
   .tvbody{flex:none}.tvlist{overflow:visible}
   .tvhint{display:none}
 }
+.viewbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.viewbar [hidden]{display:none!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 16px;min-height:40px;border-radius:9px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.datebar{display:flex;gap:6px;align-items:center}
+.nav{width:44px;height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:22px;line-height:1}
+.todaybtn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:600}
+.todaybtn:disabled{opacity:.45;cursor:default}
+#pick{width:auto}
+.rangeWrap{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px}
+.rangeWrap select{width:auto}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.week[hidden]{display:none}
+.wd{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 2px;min-height:68px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.wd small{font-size:13px;color:var(--mute)}
+.wd b{font:700 21px/1.1 "Red Hat Display",sans-serif}
+.wd i{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.wd.today b{color:var(--hot)}
+.wd[aria-pressed=true]{background:var(--band);border-color:var(--band)}
+.wd[aria-pressed=true] small,.wd[aria-pressed=true] i,.wd[aria-pressed=true] b{color:#fff}
+.dayhead{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-top:24px}
+.dayhead h2{font-size:clamp(22px,3vw,28px)}
+.dayhead span{color:var(--mute);font-size:15px}
+.dayhead .rel{background:light-dark(#f1e3e5,#3a1a20);color:var(--ink);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.dayhead .rel.is-today{background:var(--hot);color:#fff}
+.wk{display:inline-block;border:1px solid var(--line);color:var(--mute);font:600 12px "Red Hat Text",sans-serif;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.group{display:grid;gap:10px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:18px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.gh button{background:none;border:0;padding:4px 0;color:var(--ink);font:700 18px "Red Hat Display",sans-serif;text-align:left}
+.gh button:hover{color:var(--hot);text-decoration:underline}
+.gh span{color:var(--mute);font-size:14px;white-space:nowrap}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px}
 @media(max-width:600px){
   .filters{grid-template-columns:minmax(0,1fr)}
+  .datebar{width:100%}#pick{flex:1}.seg{width:100%}.seg button{flex:1}
+  .wd{min-height:58px;padding:6px 0}.wd b{font-size:18px}.wd i{font-size:0}.wd i::after{content:attr(data-c);font-size:12px}
   .row{grid-template-columns:minmax(0,1fr);gap:6px}
   .time{font-size:20px}.time small{display:inline;margin-left:6px}
 }
@@ -125,12 +159,32 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 </div></header>
 
 <main class="band"><div class="wrap">
-  <div class="tabs" id="tabs" role="toolbar" aria-label="Day"></div>
+  <div class="viewbar">
+    <div class="seg" role="group" aria-label="View">
+      <button id="vDay" type="button" aria-pressed="true">By date</button>
+      <button id="vHist" type="button" aria-pressed="false">History</button>
+    </div>
+    <div class="datebar" id="datebar">
+      <button id="prev" class="nav" type="button" aria-label="Previous day">‹</button>
+      <input id="pick" type="date" aria-label="Pick a date">
+      <button id="next" class="nav" type="button" aria-label="Next day">›</button>
+      <button id="todayBtn" class="todaybtn" type="button">Today</button>
+    </div>
+    <label class="rangeWrap" id="rangeWrap" hidden><span>Show</span>
+      <select id="range">
+        <option value="7">Last 7 days</option>
+        <option value="30">Last 30 days</option>
+        <option value="month">This month</option>
+        <option value="all">All past classes</option>
+      </select></label>
+  </div>
+  <div class="week" id="week" role="group" aria-label="This week"></div>
   <div class="filters">
     <input id="q" type="search" placeholder="Search course, instructor, room…" aria-label="Search">
     <select id="batch" aria-label="Batch"></select>
     <select id="who" aria-label="Instructor"></select>
   </div>
+  <div id="summary"></div>
   <div class="list" id="list"></div>
   <p class="sample" id="sampleNote" hidden>Showing sample classes. Add your Google Sheet link in the CONFIG section of this file to show your real schedule.</p>
 </div></main>
@@ -163,29 +217,81 @@ const CONFIG = {
   CSV_URL: "",
   TITLE: "Class Schedule",          // shown next to the logo
   SUBTITLE: "Updated automatically from the timetable sheet",
-  REFRESH_MINUTES: 5
+  REFRESH_MINUTES: 5,
+  DATE_ORDER: "DMY"                // how dates like 05/11/2026 are read: "DMY" (5 Nov) or "MDY" (May 11)
 };
 /* ========================================== */
 
 const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-const SAMPLE = `Day,Start,End,Course,Batch,Instructor,Room,Notes
-Monday,09:00,10:30,Web Development Basics,Batch A,R. Das,Lab 1,
-Monday,11:00,12:30,Python Programming,Batch B,P. Saikia,Lab 2,
-Monday,14:00,15:30,Tally with GST,Batch C,M. Bora,Room 3,
-Tuesday,09:00,10:30,MS Office,Batch A,M. Bora,Room 3,
-Tuesday,11:00,12:30,Web Development Basics,Batch B,R. Das,Lab 1,Bring laptops
-Wednesday,09:00,10:30,Python Programming,Batch A,P. Saikia,Lab 2,
-Wednesday,15:00,16:30,Graphic Design,Batch C,A. Kalita,Lab 1,
-Thursday,10:00,11:30,Tally with GST,Batch A,M. Bora,Room 3,
-Thursday,14:00,15:30,Web Development Basics,Batch C,R. Das,Lab 1,
-Friday,09:00,10:30,Graphic Design,Batch B,A. Kalita,Lab 1,
-Friday,11:00,12:30,Python Programming,Batch C,P. Saikia,Lab 2,Test today
-Saturday,10:00,12:00,Doubt Clearing,All batches,R. Das,Lab 1,`;
-
 const $ = id => document.getElementById(id);
-const state = { rows: [], day: DAYS[(new Date().getDay() + 6) % 7], q: "", batch: "", who: "" };
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+/* ---------- Dates ---------- */
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromISO = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d) };
+const addDays = (s,n) => { const d=fromISO(s); d.setDate(d.getDate()+n); return iso(d) };
+const todayISO = () => iso(new Date());
+const dayName = s => DAYS[(fromISO(s).getDay()+6)%7];
+const fmtDate = (s,o) => fromISO(s).toLocaleDateString("en-IN", o || {weekday:"long",day:"numeric",month:"short",year:"numeric"});
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const y4 = y => y.length===2 ? "20"+y : y;
+const ok = (y,m,d) => { const t=new Date(+y,m-1,+d); return t.getMonth()===m-1 && t.getDate()===+d ? `${y}-${pad(m)}-${pad(d)}` : "" };
+function parseDate(t){
+  t = (t||"").trim().replace(/^[A-Za-z]+,\s*/,""); if(!t) return "";
+  let m;
+  if(m=t.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/)) return ok(m[1],+m[2]+1,m[3]);
+  if(m=t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)) return ok(m[1],+m[2],m[3]);
+  if(m=t.match(/^(\d{1,2})[-\/. ]+([A-Za-z]{3})[A-Za-z]*[-\/., ]+(\d{2,4})/)) return MON[m[2].toLowerCase()] ? ok(y4(m[3]),MON[m[2].toLowerCase()],m[1]) : "";
+  if(m=t.match(/^([A-Za-z]{3})[A-Za-z]*[-. ]+(\d{1,2}),?[-. ]+(\d{2,4})/)) return MON[m[1].toLowerCase()] ? ok(y4(m[3]),MON[m[1].toLowerCase()],m[2]) : "";
+  if(m=t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/)){
+    const a=+m[1], b=+m[2]; let d=a, mo=b;
+    if(b>12 || (a<=12 && CONFIG.DATE_ORDER==="MDY")){ mo=a; d=b }
+    return ok(y4(m[3]),mo,d);
+  }
+  return "";
+}
+
+/* ---------- Times ---------- */
+// Accepts 9:00 AM, 2 PM, 2pm, 9.30 am, 14:00, and date-times from Google
+function normTime(t){
+  if(!t) return "";
+  t = t.replace(/\./g,":");
+  const m = t.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])?\.?m?\b/i) || t.match(/(\d{1,2})()\s*([ap])\.?m\b/i);
+  if(!m) return t;
+  let h=+m[1], mi=+(m[2]||0); const ap=((m[3]||"")+"m").toLowerCase();
+  if(ap==="pm"&&h<12) h+=12; if(ap==="am"&&h===12) h=0;
+  return pad(h)+":"+pad(mi);
+}
+const mins = t => { const [h,m]=(t||"0:0").split(":").map(Number); return h*60+(m||0) };
+function pretty(t){ if(!t) return ""; let [h,m]=t.split(":").map(Number); const ap=h>=12?"PM":"AM"; h=h%12||12; return h+":"+pad(m)+" "+ap }
+
+/* ---------- Sample data (shown until a sheet is connected) ---------- */
+const WEEK = [
+  [0,"9:00 AM","10:30 AM","Web Development Basics","Batch A","R. Das","Lab 1",""],
+  [0,"11:00 AM","12:30 PM","Python Programming","Batch B","P. Saikia","Lab 2",""],
+  [0,"2:00 PM","3:30 PM","Tally with GST","Batch C","M. Bora","Room 3",""],
+  [1,"9:00 AM","10:30 AM","MS Office","Batch A","M. Bora","Room 3",""],
+  [1,"11:00 AM","12:30 PM","Web Development Basics","Batch B","R. Das","Lab 1","Bring laptops"],
+  [2,"9:00 AM","10:30 AM","Python Programming","Batch A","P. Saikia","Lab 2",""],
+  [2,"3:00 PM","4:30 PM","Graphic Design","Batch C","A. Kalita","Lab 1",""],
+  [3,"10:00 AM","11:30 AM","Tally with GST","Batch A","M. Bora","Room 3",""],
+  [3,"2:00 PM","3:30 PM","Web Development Basics","Batch C","R. Das","Lab 1",""],
+  [4,"9:00 AM","10:30 AM","Graphic Design","Batch B","A. Kalita","Lab 1",""],
+  [4,"11:00 AM","12:30 PM","Python Programming","Batch C","P. Saikia","Lab 2","Test today"]
+];
+function sampleCSV(){
+  const out = ["Date,Day,Start,End,Course,Batch,Instructor,Room,Notes"], t = todayISO();
+  for(let i=-28;i<=13;i++){
+    const d = addDays(t,i), wd = DAYS.indexOf(dayName(d));
+    WEEK.filter(w=>w[0]===wd).forEach(w=>out.push([d,DAYS[wd],...w.slice(1)].join(",")));
+  }
+  out.push(",Saturday,10:00 AM,12:00 PM,Doubt Clearing,All batches,R. Das,Lab 1,Every Saturday");
+  return out.join("\n");
+}
+
+/* ---------- Reading the sheet ---------- */
 function parseCSV(text){
   const out=[]; let row=[], cell="", q=false;
   for(let i=0;i<text.length;i++){
@@ -199,40 +305,28 @@ function parseCSV(text){
   if(cell!==""||row.length){ row.push(cell); out.push(row) }
   return out.filter(r=>r.some(x=>x.trim()!==""));
 }
-
 function toObjects(table){
+  if(!table.length) return [];
   const head = table[0].map(h=>h.trim().toLowerCase());
-  const col = name => head.findIndex(h=>h.startsWith(name));
-  const idx = { day:col("day"), start:col("start"), end:col("end"), course:col("course")>=0?col("course"):col("subject"),
-    batch:col("batch")>=0?col("batch"):col("class"), who:col("instructor")>=0?col("instructor"):col("teacher"),
-    room:col("room"), notes:col("note") };
+  const col = (...names) => { for(const n of names){ const i=head.findIndex(h=>h.startsWith(n)); if(i>=0) return i } return -1 };
+  const idx = { date:col("date"), day:col("day"), start:col("start"), end:col("end"), course:col("course","subject"),
+    batch:col("batch","class"), who:col("instructor","teacher"), room:col("room"), notes:col("note") };
   return table.slice(1).map(r=>{
     const g = k => idx[k]>=0 ? (r[idx[k]]||"").trim() : "";
-    const d = g("day"); const day = DAYS.find(x=>x.toLowerCase().startsWith(d.toLowerCase().slice(0,3))) || d;
-    return { day, start:normTime(g("start")), end:normTime(g("end")), course:g("course"), batch:g("batch"),
+    const date = parseDate(g("date")), d = g("day").toLowerCase().slice(0,3);
+    const day = date ? dayName(date) : (DAYS.find(x=>x.toLowerCase().startsWith(d)) || "");
+    return { date, day, start:normTime(g("start")), end:normTime(g("end")), course:g("course"), batch:g("batch"),
       who:g("who"), room:g("room"), notes:g("notes") };
-  }).filter(r=>r.day && r.course);
+  }).filter(r=>(r.date||r.day) && r.course);
 }
 
-// Accepts 9:00, 09:00, 9:00 AM, 2 PM, 14:00:00
-function normTime(t){
-  if(!t) return "";
-  const m = t.match(/(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm)?/i);
-  if(!m) return t;
-  let h=+m[1], mi=+(m[2]||0); const ap=(m[3]||"").toLowerCase();
-  if(ap==="pm"&&h<12) h+=12; if(ap==="am"&&h===12) h=0;
-  return String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0");
-}
-const mins = t => { const [h,m]=t.split(":").map(Number); return h*60+(m||0) };
-function pretty(t){ if(!t) return ""; let [h,m]=t.split(":").map(Number); const ap=h>=12?"PM":"AM"; h=h%12||12; return h+":"+String(m).padStart(2,"0")+" "+ap }
-const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const state = { rows:[], date:todayISO(), view:"day", range:store.get("schedule-range")||"7", q:"", batch:store.get("schedule-batch")||"", who:"" };
 
 function sourceURL(){
   if(CONFIG.CSV_URL) return CONFIG.CSV_URL;
   if(CONFIG.SHEET_ID) return `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.SHEET_TAB)}`;
   return "";
 }
-
 async function load(){
   const url = sourceURL();
   $("st").innerHTML = '<span class="dot"></span>Loading…';
@@ -244,10 +338,10 @@ async function load(){
       text = await res.text();
       if(text.trim().startsWith("<")) throw new Error("Sheet is not shared publicly");
       store.set("schedule-cache", text);
-    } else text = SAMPLE;
+    } else text = sampleCSV();
     state.rows = toObjects(parseCSV(text));
     $("sampleNote").hidden = !!url;
-    $("st").innerHTML = `<span class="dot"></span>Updated ${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`;
+    $("st").innerHTML = `<span class="dot"></span>Updated ${new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}`;
   }catch(e){
     const cached = store.get("schedule-cache");
     if(cached) state.rows = toObjects(parseCSV(cached));
@@ -265,48 +359,81 @@ function fillSelects(){
   opts($("batch"),"All batches","batch"); opts($("who"),"All instructors","who");
 }
 
-function filtered(){
+/* ---------- Picking classes ---------- */
+const byStart = (a,b) => mins(a.start)-mins(b.start);
+function passes(r){
   const q = state.q.toLowerCase();
-  return state.rows
-    .filter(r=>r.day===state.day)
-    .filter(r=>!state.batch||r.batch===state.batch)
-    .filter(r=>!state.who||r.who===state.who)
-    .filter(r=>!q||[r.course,r.batch,r.who,r.room,r.notes].join(" ").toLowerCase().includes(q))
-    .sort((a,b)=>mins(a.start||"0:0")-mins(b.start||"0:0"));
+  return (!state.batch||r.batch===state.batch) && (!state.who||r.who===state.who) &&
+    (!q || [r.course,r.batch,r.who,r.room,r.notes].join(" ").toLowerCase().includes(q));
 }
-const usedDays = () => { const t=DAYS[(new Date().getDay()+6)%7]; return DAYS.filter(d => state.rows.some(r=>r.day===d) || d===t) };
+// A row with a date shows on that date; a row with only a Day repeats every week
+const classesOn = s => state.rows.filter(r => r.date ? r.date===s : r.day===dayName(s));
+const filtered = () => classesOn(state.date).filter(passes).sort(byStart);
+
+function rowHTML(r, isToday, cur){
+  const live = isToday && r.start && r.end && cur>=mins(r.start) && cur<mins(r.end);
+  const done = isToday && r.end && cur>=mins(r.end);
+  return `<article class="row ${live?"now":""} ${done?"done":""}">
+    <div class="time">${pretty(r.start)||"—"}${r.end?`<small>to ${pretty(r.end)}</small>`:""}</div>
+    <div><h2>${esc(r.course)}${live?'<span class="badge">On now</span>':""}${!r.date?'<span class="wk">Weekly</span>':""}</h2>
+      <div class="meta">${r.batch?`<span><b>${esc(r.batch)}</b></span>`:""}${r.who?`<span>${esc(r.who)}</span>`:""}${r.room?`<span>${esc(r.room)}</span>`:""}</div>
+      ${r.notes?`<div class="note">${esc(r.notes)}</div>`:""}</div></article>`;
+}
 
 function render(){
-  const today = DAYS[(new Date().getDay()+6)%7];
-  const used = DAYS.filter(d => state.rows.some(r=>r.day===d) || d===today);
-  if(!used.includes(state.day)) state.day = used[0] || today;
-  $("tabs").innerHTML = used.map(d=>`<button class="tab" type="button" data-d="${d}" aria-pressed="${d===state.day}">${d.slice(0,3)}<span class="full">${d.slice(3)}</span>${d===today?'<span class="t">Today</span>':""}</button>`).join("");
+  const t = todayISO(), n = new Date(), cur = n.getHours()*60+n.getMinutes();
+  const anyFilter = state.q||state.batch||state.who;
+  $("vDay").setAttribute("aria-pressed", state.view==="day");
+  $("vHist").setAttribute("aria-pressed", state.view==="history");
+  $("datebar").hidden = state.view!=="day"; $("week").hidden = state.view!=="day";
+  $("rangeWrap").hidden = state.view!=="history";
 
-  const list = filtered();
-
-  const n = new Date(), cur = n.getHours()*60+n.getMinutes(), isToday = state.day===today;
-  $("list").innerHTML = list.length ? list.map(r=>{
-    const live = isToday && r.start && r.end && cur>=mins(r.start) && cur<mins(r.end);
-    const done = isToday && r.end && cur>=mins(r.end);
-    return `<article class="row ${live?"now":""} ${done?"done":""}">
-      <div class="time">${pretty(r.start)||"—"}${r.end?`<small>to ${pretty(r.end)}</small>`:""}</div>
-      <div><h2>${esc(r.course)}${live?'<span class="badge">On now</span>':""}</h2>
-        <div class="meta">${r.batch?`<span><b>${esc(r.batch)}</b></span>`:""}${r.who?`<span>${esc(r.who)}</span>`:""}${r.room?`<span>${esc(r.room)}</span>`:""}</div>
-        ${r.notes?`<div class="note">${esc(r.notes)}</div>`:""}</div></article>`;
-  }).join("") : `<div class="empty">No classes on ${state.day}${state.q||state.batch||state.who?" match these filters":""}.</div>`;
+  if(state.view==="day"){
+    $("pick").value = state.date;
+    $("todayBtn").disabled = state.date===t;
+    const mon = addDays(state.date, -DAYS.indexOf(dayName(state.date)));
+    $("week").innerHTML = DAYS.map((d,i)=>{
+      const s = addDays(mon,i), c = classesOn(s).filter(passes).length;
+      return `<button class="wd ${s===t?"today":""}" type="button" data-s="${s}" aria-pressed="${s===state.date}" aria-label="${fmtDate(s)}, ${c} classes">
+        <small>${d.slice(0,3)}</small><b>${fromISO(s).getDate()}</b><i data-c="${c||"–"}">${c?c+(c>1?" classes":" class"):"–"}</i></button>`;
+    }).join("");
+    const list = filtered(), isToday = state.date===t;
+    const rel = isToday ? "Today" : state.date===addDays(t,-1) ? "Yesterday" : state.date===addDays(t,1) ? "Tomorrow" : state.date<t ? "Past" : "";
+    $("summary").innerHTML = `<div class="dayhead"><h2>${fmtDate(state.date)}</h2>${rel?`<span class="rel ${rel==="Today"?"is-today":""}">${rel}</span>`:""}<span>${list.length} ${list.length===1?"class":"classes"}</span></div>`;
+    $("list").innerHTML = list.length ? list.map(r=>rowHTML(r,isToday,cur)).join("")
+      : `<div class="empty">No classes on ${fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"})}${anyFilter?" match these filters":""}.</div>`;
+  } else {
+    const from = state.range==="all" ? "0000-00-00" : state.range==="month" ? t.slice(0,8)+"01" : addDays(t, -(+state.range-1));
+    const past = state.rows.filter(r=>r.date && r.date<=t && r.date>=from && passes(r));
+    const days = [...new Set(past.map(r=>r.date))].sort().reverse();
+    $("summary").innerHTML = `<div class="dayhead"><h2>Past classes</h2><span>${past.length} ${past.length===1?"class":"classes"} on ${days.length} ${days.length===1?"day":"days"}</span></div>`;
+    $("list").innerHTML = days.length ? days.map(s=>{
+      const g = past.filter(r=>r.date===s).sort(byStart);
+      return `<section class="group"><div class="gh"><button type="button" data-s="${s}">${fmtDate(s)}</button><span>${s===t?"Today · ":""}${g.length} ${g.length===1?"class":"classes"}</span></div>
+        ${g.map(r=>rowHTML(r,false,0)).join("")}</section>`;
+    }).join("") : `<div class="empty">No past classes${anyFilter?" match these filters":" in this period"}. History shows classes that have a date in the sheet.</div>`;
+  }
 }
 
 $("title").textContent = CONFIG.TITLE; document.title = CONFIG.TITLE;
 $("subtitle").textContent = CONFIG.SUBTITLE;
 $("foot").textContent = `Refreshes every ${CONFIG.REFRESH_MINUTES} minutes`;
-state.batch = store.get("schedule-batch") || "";
+$("range").value = state.range;
 
-$("tabs").addEventListener("click", e=>{ const b=e.target.closest(".tab"); if(b){ state.day=b.dataset.d; render() } });
+const goDate = s => { if(s){ state.date=s; state.view="day"; render(); renderTV() } };
+$("vDay").addEventListener("click", ()=>{ state.view="day"; render() });
+$("vHist").addEventListener("click", ()=>{ state.view="history"; render() });
+$("prev").addEventListener("click", ()=>goDate(addDays(state.date,-1)));
+$("next").addEventListener("click", ()=>goDate(addDays(state.date,1)));
+$("todayBtn").addEventListener("click", ()=>goDate(todayISO()));
+$("pick").addEventListener("change", e=>goDate(e.target.value));
+$("week").addEventListener("click", e=>{ const b=e.target.closest(".wd"); if(b) goDate(b.dataset.s) });
+$("list").addEventListener("click", e=>{ const b=e.target.closest(".gh button"); if(b){ goDate(b.dataset.s); window.scrollTo({top:0,behavior:"smooth"}) } });
+$("range").addEventListener("change", e=>{ state.range=e.target.value; store.set("schedule-range",state.range); render() });
 $("q").addEventListener("input", e=>{ state.q=e.target.value; render() });
 $("batch").addEventListener("change", e=>{ state.batch=e.target.value; store.set("schedule-batch", state.batch); render() });
 $("who").addEventListener("change", e=>{ state.who=e.target.value; render() });
 $("reload").addEventListener("click", load);
-
 
 /* ---------- Full-screen display ---------- */
 const tv = $("tv");
@@ -316,16 +443,16 @@ function clock(){
   const [hm,ap]=n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).split(" ");
   $("clock").innerHTML = `${hm}<small>${ap}</small>`;
   const d = n.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  $("tvdate").textContent = state.day===DAYS[(n.getDay()+6)%7] ? d : "Today is " + d;
+  $("tvdate").textContent = state.date===todayISO() ? d : "Today is " + d;
 }
 function renderTV(){
   if(!tvOpen()) return;
   clock();
-  const today = DAYS[(new Date().getDay()+6)%7], isToday = state.day===today;
+  const isToday = state.date===todayISO();
   const n=new Date(), cur=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
   const list = filtered().filter(r=>r.start);
   const filt = [state.batch, state.who].filter(Boolean).join(" · ");
-  $("tvday").textContent = (isToday ? "Today's classes" : state.day) + (filt ? " — " + filt : "");
+  $("tvday").textContent = (isToday ? "Today's classes" : fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"})) + (filt ? " — " + filt : "");
   const live = isToday ? list.find(r=>r.end && cur>=mins(r.start) && cur<mins(r.end)) : null;
   const next = isToday ? list.find(r=>mins(r.start)>cur) : list[0];
   const meta = r => `<div class="mt">${r.batch?`<span><b>${esc(r.batch)}</b></span>`:""}${r.who?`<span>${esc(r.who)}</span>`:""}${r.room?`<span>${esc(r.room)}</span>`:""}</div>${r.notes?`<div class="nt">${esc(r.notes)}</div>`:""}`;
@@ -335,24 +462,25 @@ function renderTV(){
     $("tvnow").hidden = true; $("tvlist").hidden = true;
     let e = tv.querySelector(".tvempty");
     if(!e){ e=document.createElement("div"); e.className="tvempty"; tv.querySelector(".tvbody").appendChild(e) }
-    e.textContent = `No classes ${isToday?"today":"on "+state.day}.`;
+    e.textContent = `No classes ${isToday?"today":"on "+fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"})}.`;
     return;
   }
   tv.querySelector(".tvempty")?.remove();
   $("tvnow").hidden = false; $("tvlist").hidden = false;
 
+  const pastDay = state.date < todayISO();
   if(live){
     const pct = (cur-mins(live.start))/(mins(live.end)-mins(live.start))*100;
     $("tvnow").innerHTML = `<span class="lab">On now</span><h3>${esc(live.course)}</h3>
       <div class="tm">${pretty(live.start)} – ${pretty(live.end)}</div>${meta(live)}
       <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
       <div class="left">${fmtLeft(mins(live.end)-cur)} left${next?` · Next: ${esc(next.course)} at ${pretty(next.start)}`:""}</div>`;
-  } else if(next){
+  } else if(next && !pastDay){
     $("tvnow").innerHTML = `<span class="lab next">${isToday?"Up next":"First class"}</span><h3>${esc(next.course)}</h3>
       <div class="tm">${pretty(next.start)}${next.end?" – "+pretty(next.end):""}</div>${meta(next)}
       ${isToday?`<div class="left">Starts in ${fmtLeft(mins(next.start)-cur)}</div>`:""}`;
   } else {
-    $("tvnow").innerHTML = `<span class="lab next">Done for today</span><h3>All classes are over</h3><div class="left">See you tomorrow.</div>`;
+    $("tvnow").innerHTML = `<span class="lab next">${pastDay?"Past day":"Done for today"}</span><h3>${list.length} ${list.length===1?"class":"classes"} held</h3><div class="left">${pastDay?fmtDate(state.date):"See you tomorrow."}</div>`;
   }
 
   $("tvlist").innerHTML = list.map(r=>{
@@ -364,6 +492,7 @@ function renderTV(){
   }).join("");
   if(innerWidth>700){ const el=tv.querySelector(".tvrow.on, .tvrow.nx"), L=$("tvlist"); if(el) L.scrollTop = Math.max(0, el.offsetTop - L.offsetTop - 12) }
 }
+let wake=null, idleT;
 async function openTV(){
   $("tvlogo").src = document.querySelector(".logo img").src;
   tv.hidden = false; document.body.style.overflow="hidden";
@@ -372,7 +501,6 @@ async function openTV(){
   try{ wake = await navigator.wakeLock?.request("screen") }catch(e){}
   $("tvclose").focus();
 }
-let wake=null, idleT;
 function closeTV(){
   tv.hidden = true; document.body.style.overflow="";
   const fe = document.fullscreenElement || document.webkitFullscreenElement;
@@ -380,10 +508,7 @@ function closeTV(){
   try{ wake?.release() }catch(e){} wake=null;
   render(); $("fs").focus();
 }
-function shiftDay(d){
-  const u = usedDays(); const i = u.indexOf(state.day);
-  state.day = u[(i+d+u.length)%u.length]; render(); renderTV();
-}
+const shiftDay = d => { state.date = addDays(state.date,d); render(); renderTV() };
 $("fs").addEventListener("click", openTV);
 $("tvclose").addEventListener("click", closeTV);
 $("tvprev").addEventListener("click", ()=>shiftDay(-1));
@@ -399,12 +524,20 @@ document.addEventListener("keydown", e=>{
 });
 tv.addEventListener("mousemove", ()=>{ tv.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>tv.classList.add("idle"),3000) });
 document.addEventListener("visibilitychange", async ()=>{ if(tvOpen() && document.visibilityState==="visible" && !wake){ try{ wake = await navigator.wakeLock?.request("screen") }catch(e){} } });
-setInterval(()=>{ if(tvOpen()) renderTV() }, 1000);
+
+// After midnight, follow the new day if the viewer was on "today"
+let lastToday = todayISO();
+setInterval(()=>{
+  const t = todayISO();
+  if(t!==lastToday){ if(state.date===lastToday) state.date=t; lastToday=t }
+  if(tvOpen()) renderTV();
+}, 1000);
 
 load();
 setInterval(load, CONFIG.REFRESH_MINUTES*60*1000);
-setInterval(render, 60*1000); // keeps the "On now" marker moving
+setInterval(()=>{ if(state.view==="day") render() }, 60*1000);
 }
+
 </script>
 </body>
 </html>
