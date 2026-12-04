@@ -80,13 +80,6 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;borde
 .tvnow .mt{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:clamp(17px,1.8vw,28px);color:#5b4245}
 .tvnow .mt b{color:#2a0a10}
 .tvnow .nt{font-size:clamp(16px,1.6vw,24px);background:#fdeef4;border-radius:10px;padding:8px 14px;align-self:flex-start}
-.tvnow .item{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px)}
-.tvnow.multi{justify-content:safe center;overflow:auto}
-.tvnow.multi .item+.item{border-top:2px solid #f1e3e5;padding-top:clamp(12px,2vh,24px)}
-.tvnow.multi h3{font-size:clamp(24px,3.2vw,52px)}
-.tvnow.multi .tm{font-size:clamp(18px,2vw,32px)}
-.tvnow.multi .mt{font-size:clamp(15px,1.5vw,24px)}
-.tvnow.multi .nt{font-size:clamp(14px,1.3vw,20px);padding:6px 12px}
 .bar{height:12px;border-radius:6px;background:#f1e3e5;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:#b0122b;border-radius:6px;transition:width 1s linear}
 .left{font-size:clamp(15px,1.4vw,22px);color:#5b4245}
@@ -153,6 +146,70 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 }
 @media(prefers-reduced-motion:no-preference){.row.now{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px var(--hot) inset}}}
+/* ---- Full screen: cards for classes in the same slot ---- */
+.tvnow .ih{display:none}
+.tvnow .bar{flex:none}
+.tvnow .item{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px)}
+.tvnow.multi{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;padding:clamp(12px,1.6vw,24px);justify-content:safe center;gap:clamp(6px,1.1vh,12px);overflow:auto}
+.tvnow.multi .lab.next{background:#fff;color:#2a0a10}
+.tvnow.multi .item{position:relative;flex:1 0 auto;background:#fff;color:#2a0a10;border-radius:18px;
+  padding:clamp(10px,1.5vh,20px) clamp(16px,2vw,30px) clamp(10px,1.5vh,20px) calc(clamp(16px,2vw,30px) + 10px);
+  justify-content:center;gap:clamp(3px,.7vh,8px);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tvnow.multi .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--acc)}
+.tvnow.multi .ih{display:flex;align-items:center;gap:10px}
+.tvnow .idx{display:grid;place-items:center;width:clamp(26px,2.2vw,36px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#fff;font:700 clamp(14px,1.3vw,20px) "Red Hat Display",sans-serif}
+.tvnow .rm{border:2px solid var(--acc);color:var(--acc);border-radius:999px;padding:1px 12px;font-weight:600;font-size:clamp(13px,1.2vw,18px);letter-spacing:.02em}
+.tvnow.multi h3{font-size:clamp(22px,2.4vw,42px)}
+.tvnow.multi .tm{font-size:clamp(17px,1.8vw,30px);color:var(--acc)}
+.tvnow.multi .mt{font-size:clamp(14px,1.4vw,22px)}
+.tvnow.multi .nt{font-size:clamp(13px,1.2vw,19px);padding:4px 12px}
+.tvnow.multi .bar i{background:var(--acc)}
+.tvnow.multi > .foot{color:#f0c9cf}
+.split{display:flex;align-items:center;gap:12px;color:#f0c9cf;font-weight:600;font-size:clamp(13px,1.2vw,18px);text-transform:uppercase;letter-spacing:.12em}
+.split::before,.split::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.split span{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 14px;background:rgba(255,255,255,.08);white-space:nowrap}
+
+/* ---- Full screen: moving background ---- */
+#tv{isolation:isolate}
+#tv::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 20% 25%,rgba(208,23,58,.45),transparent 35%),
+    radial-gradient(circle at 80% 75%,rgba(240,140,60,.25),transparent 35%),
+    radial-gradient(circle at 75% 20%,rgba(122,26,107,.35),transparent 30%)}
+
+/* ---- Full screen: animation ---- */
+@media(prefers-reduced-motion:no-preference){
+  #tv:not([hidden]){animation:tvIn .55s cubic-bezier(.2,.8,.2,1) both}
+  #tv::before{animation:drift 26s ease-in-out infinite alternate}
+  .tvtop>*{animation:dropIn .6s cubic-bezier(.2,.8,.2,1) both}
+  .tvtop>:nth-child(2){animation-delay:.08s}.tvtop>:nth-child(3){animation-delay:.16s}.tvtop>:nth-child(4){animation-delay:.24s}
+  .clock .colon{animation:blink 1s steps(1) infinite}
+  .tvnow>.lab{animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+  .tvnow>.item,.tvnow>.split{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.14s + .1s)}
+  .tvnow>.foot{animation:fadeIn .6s .4s both}
+  .split::before,.split::after{animation:grow .7s calc(var(--i,0)*.14s + .2s) cubic-bezier(.2,.8,.2,1) both}
+  .tvnow.multi .item::before{animation:stripe .6s calc(var(--i,0)*.14s + .25s) cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+  .tvrow{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.07s + .15s)}
+  .tvrow.on{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) both,glowOn 2.4s 1s ease-in-out infinite;animation-delay:calc(var(--i,0)*.07s + .15s),1s}
+  .tvrow.nx{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) both,ring 2s 1s ease-in-out infinite;animation-delay:calc(var(--i,0)*.07s + .15s),1s}
+  .tvnow .lab:not(.next)::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#fff;margin-right:.45em;vertical-align:.05em;animation:live 1.4s ease-out infinite}
+  .bar i{position:relative;overflow:hidden}
+  .bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shine 2.2s ease-in-out infinite}
+  .tvempty{animation:fadeIn .6s both}
+}
+@keyframes tvIn{from{opacity:0;transform:scale(1.03)}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-16px)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes stripe{from{transform:scaleY(0)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 .6em rgba(255,255,255,0)}}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+@keyframes glowOn{50%{box-shadow:0 0 0 4px rgba(255,255,255,.35),0 0 30px rgba(255,255,255,.25)}}
+@keyframes ring{50%{outline-color:rgba(255,255,255,.35);outline-offset:3px}}
+@keyframes drift{to{transform:translate(6%,4%) rotate(8deg)}}
 </style>
 </head>
 <body>
@@ -445,10 +502,15 @@ $("reload").addEventListener("click", load);
 /* ---------- Full-screen display ---------- */
 const tv = $("tv");
 const tvOpen = () => !tv.hidden;
+// Only replace HTML when it actually changes, so animations don't restart every second
+const put = (el, html) => { if(el._h===html) return false; el._h=html; el.innerHTML=html; return true };
+const fmtLeft = m => { m=Math.max(0,Math.round(m)); return m>=60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min` };
+const ACC = ["#b0122b","#d4851a","#6b2a8c","#1f7a6b","#2a5bb0"];
 function clock(){
   const n=new Date();
   const [hm,ap]=n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).split(" ");
-  $("clock").innerHTML = `${hm}<small>${ap}</small>`;
+  const [h,m]=hm.split(":");
+  put($("clock"), `${h}<span class="colon">:</span>${m}<small>${ap}</small>`);
   const d = n.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   $("tvdate").textContent = state.date===todayISO() ? d : "Today is " + d;
 }
@@ -466,7 +528,6 @@ function renderTV(){
   const nexts = next ? list.filter(r=>r.start===next.start) : [];
   const live = lives[0];
   const meta = r => `<div class="mt">${r.batch?`<span><b>${esc(r.batch)}</b></span>`:""}${r.who?`<span>${esc(r.who)}</span>`:""}${r.room?`<span>${esc(r.room)}</span>`:""}</div>${r.notes?`<div class="nt">${esc(r.notes)}</div>`:""}`;
-  const fmtLeft = m => { m=Math.max(0,Math.round(m)); return m>=60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min` };
 
   if(!list.length){
     $("tvnow").hidden = true; $("tvlist").hidden = true;
@@ -479,34 +540,45 @@ function renderTV(){
   $("tvnow").hidden = false; $("tvlist").hidden = false;
 
   const pastDay = state.date < todayISO();
-  const count = n => n>1 ? ` · ${n} classes` : "";
-  const nextNames = nexts.map(r=>esc(r.course)).join(" &amp; ");
-  $("tvnow").classList.toggle("multi", (live ? lives.length : (next && !pastDay ? nexts.length : 0)) > 1);
-  if(live){
-    $("tvnow").innerHTML = `<span class="lab">On now${count(lives.length)}</span>` + lives.map(r=>{
-      const pct = (cur-mins(r.start))/(mins(r.end)-mins(r.start))*100;
-      return `<div class="item"><h3>${esc(r.course)}</h3>
-        <div class="tm">${pretty(r.start)} – ${pretty(r.end)}</div>${meta(r)}
-        <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-        <div class="left">${fmtLeft(mins(r.end)-cur)} left</div></div>`;
-    }).join("") + (next ? `<div class="left">Next: ${nextNames} at ${pretty(next.start)}</div>` : "");
-  } else if(next && !pastDay){
-    $("tvnow").innerHTML = `<span class="lab next">${isToday?"Up next":"First class"}${count(nexts.length)}</span>` + nexts.map(r=>
-      `<div class="item"><h3>${esc(r.course)}</h3>
-        <div class="tm">${pretty(r.start)}${r.end?" – "+pretty(r.end):""}</div>${meta(r)}</div>`
-    ).join("") + (isToday ? `<div class="left">Starts in ${fmtLeft(mins(next.start)-cur)}</div>` : "");
-  } else {
-    $("tvnow").innerHTML = `<span class="lab next">${pastDay?"Past day":"Done for today"}</span><h3>${list.length} ${list.length===1?"class":"classes"} held</h3><div class="left">${pastDay?fmtDate(state.date):"See you tomorrow."}</div>`;
-  }
+  const group = live ? lives : (next && !pastDay ? nexts : []);
+  const multi = group.length > 1;
+  $("tvnow").classList.toggle("multi", multi);
 
-  $("tvlist").innerHTML = list.map(r=>{
+  // One card per class; when several share the slot, each gets a number, colour and room tag,
+  // with a divider between them
+  const item = (r, k, isLive) => `${k>0?`<div class="split" style="--i:${k}"><span>${isLive?"Also on now":"Also at "+pretty(r.start)}</span></div>`:""}
+    <div class="item" style="--i:${k};--acc:${ACC[k%ACC.length]}">
+      <div class="ih"><span class="idx">${k+1}</span>${r.room?`<span class="rm">${esc(r.room)}</span>`:""}</div>
+      <h3>${esc(r.course)}</h3>
+      <div class="tm">${pretty(r.start)}${r.end?" – "+pretty(r.end):""}</div>${meta(r)}
+      ${isLive?`<div class="bar"><i data-s="${mins(r.start)}" data-e="${mins(r.end)}"></i></div>
+      <div class="left"><span class="lt" data-e="${mins(r.end)}"></span> left</div>`:""}
+    </div>`;
+
+  let html;
+  if(live){
+    html = `<span class="lab">On now${multi?` · ${lives.length} classes`:""}</span>` + lives.map((r,k)=>item(r,k,true)).join("")
+      + (next ? `<div class="left foot">Next: ${nexts.map(r=>esc(r.course)).join(" &amp; ")} at ${pretty(next.start)}</div>` : "");
+  } else if(next && !pastDay){
+    html = `<span class="lab next">${isToday?"Up next":"First class"}${multi?` · ${nexts.length} classes`:""}</span>` + nexts.map((r,k)=>item(r,k,false)).join("")
+      + (isToday ? `<div class="left foot">Starts in <span class="si" data-s="${mins(next.start)}"></span></div>` : "");
+  } else {
+    html = `<span class="lab next">${pastDay?"Past day":"Done for today"}</span><div class="item"><h3>${list.length} ${list.length===1?"class":"classes"} held</h3><div class="left">${pastDay?fmtDate(state.date):"See you tomorrow."}</div></div>`;
+  }
+  put($("tvnow"), html);
+  // Live numbers update in place every second
+  $("tvnow").querySelectorAll(".bar i").forEach(i=>{ const s=+i.dataset.s, e=+i.dataset.e; i.style.width = Math.min(100,(cur-s)/(e-s)*100).toFixed(2)+"%" });
+  $("tvnow").querySelectorAll(".lt").forEach(x=>x.textContent = fmtLeft(+x.dataset.e-cur));
+  $("tvnow").querySelectorAll(".si").forEach(x=>x.textContent = fmtLeft(+x.dataset.s-cur));
+
+  const rows = list.map((r,k)=>{
     const on = lives.includes(r), nx = !live && nexts.includes(r) && isToday;
     const done = isToday && r.end && cur>=mins(r.end);
-    return `<div class="tvrow ${on?"on":""} ${nx?"nx":""} ${done?"done":""}">
+    return `<div class="tvrow ${on?"on":""} ${nx?"nx":""} ${done?"done":""}" style="--i:${k}">
       <div class="t">${pretty(r.start)}${r.end?`<small>to ${pretty(r.end)}</small>`:""}</div>
       <div><b>${esc(r.course)}</b><span>${[r.batch,r.who,r.room].filter(Boolean).map(esc).join(" · ")}</span></div></div>`;
   }).join("");
-  if(innerWidth>700){ const el=tv.querySelector(".tvrow.on, .tvrow.nx"), L=$("tvlist"); if(el) L.scrollTop = Math.max(0, el.offsetTop - L.offsetTop - 12) }
+  if(put($("tvlist"), rows) && innerWidth>700){ const el=tv.querySelector(".tvrow.on, .tvrow.nx"), L=$("tvlist"); if(el) L.scrollTop = Math.max(0, el.offsetTop - L.offsetTop - 12) }
 }
 let wake=null, idleT;
 async function openTV(){
