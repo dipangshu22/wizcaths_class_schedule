@@ -80,6 +80,13 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;borde
 .tvnow .mt{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:clamp(17px,1.8vw,28px);color:#5b4245}
 .tvnow .mt b{color:#2a0a10}
 .tvnow .nt{font-size:clamp(16px,1.6vw,24px);background:#fdeef4;border-radius:10px;padding:8px 14px;align-self:flex-start}
+.tvnow .item{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px)}
+.tvnow.multi{justify-content:safe center;overflow:auto}
+.tvnow.multi .item+.item{border-top:2px solid #f1e3e5;padding-top:clamp(12px,2vh,24px)}
+.tvnow.multi h3{font-size:clamp(24px,3.2vw,52px)}
+.tvnow.multi .tm{font-size:clamp(18px,2vw,32px)}
+.tvnow.multi .mt{font-size:clamp(15px,1.5vw,24px)}
+.tvnow.multi .nt{font-size:clamp(14px,1.3vw,20px);padding:6px 12px}
 .bar{height:12px;border-radius:6px;background:#f1e3e5;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:#b0122b;border-radius:6px;transition:width 1s linear}
 .left{font-size:clamp(15px,1.4vw,22px);color:#5b4245}
@@ -453,8 +460,11 @@ function renderTV(){
   const list = filtered().filter(r=>r.start);
   const filt = [state.batch, state.who].filter(Boolean).join(" · ");
   $("tvday").textContent = (isToday ? "Today's classes" : fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"})) + (filt ? " — " + filt : "");
-  const live = isToday ? list.find(r=>r.end && cur>=mins(r.start) && cur<mins(r.end)) : null;
+  // All classes running right now, and all classes sharing the next start time
+  const lives = isToday ? list.filter(r=>r.end && cur>=mins(r.start) && cur<mins(r.end)) : [];
   const next = isToday ? list.find(r=>mins(r.start)>cur) : list[0];
+  const nexts = next ? list.filter(r=>r.start===next.start) : [];
+  const live = lives[0];
   const meta = r => `<div class="mt">${r.batch?`<span><b>${esc(r.batch)}</b></span>`:""}${r.who?`<span>${esc(r.who)}</span>`:""}${r.room?`<span>${esc(r.room)}</span>`:""}</div>${r.notes?`<div class="nt">${esc(r.notes)}</div>`:""}`;
   const fmtLeft = m => { m=Math.max(0,Math.round(m)); return m>=60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min` };
 
@@ -469,22 +479,28 @@ function renderTV(){
   $("tvnow").hidden = false; $("tvlist").hidden = false;
 
   const pastDay = state.date < todayISO();
+  const count = n => n>1 ? ` · ${n} classes` : "";
+  const nextNames = nexts.map(r=>esc(r.course)).join(" &amp; ");
+  $("tvnow").classList.toggle("multi", (live ? lives.length : (next && !pastDay ? nexts.length : 0)) > 1);
   if(live){
-    const pct = (cur-mins(live.start))/(mins(live.end)-mins(live.start))*100;
-    $("tvnow").innerHTML = `<span class="lab">On now</span><h3>${esc(live.course)}</h3>
-      <div class="tm">${pretty(live.start)} – ${pretty(live.end)}</div>${meta(live)}
-      <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <div class="left">${fmtLeft(mins(live.end)-cur)} left${next?` · Next: ${esc(next.course)} at ${pretty(next.start)}`:""}</div>`;
+    $("tvnow").innerHTML = `<span class="lab">On now${count(lives.length)}</span>` + lives.map(r=>{
+      const pct = (cur-mins(r.start))/(mins(r.end)-mins(r.start))*100;
+      return `<div class="item"><h3>${esc(r.course)}</h3>
+        <div class="tm">${pretty(r.start)} – ${pretty(r.end)}</div>${meta(r)}
+        <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="left">${fmtLeft(mins(r.end)-cur)} left</div></div>`;
+    }).join("") + (next ? `<div class="left">Next: ${nextNames} at ${pretty(next.start)}</div>` : "");
   } else if(next && !pastDay){
-    $("tvnow").innerHTML = `<span class="lab next">${isToday?"Up next":"First class"}</span><h3>${esc(next.course)}</h3>
-      <div class="tm">${pretty(next.start)}${next.end?" – "+pretty(next.end):""}</div>${meta(next)}
-      ${isToday?`<div class="left">Starts in ${fmtLeft(mins(next.start)-cur)}</div>`:""}`;
+    $("tvnow").innerHTML = `<span class="lab next">${isToday?"Up next":"First class"}${count(nexts.length)}</span>` + nexts.map(r=>
+      `<div class="item"><h3>${esc(r.course)}</h3>
+        <div class="tm">${pretty(r.start)}${r.end?" – "+pretty(r.end):""}</div>${meta(r)}</div>`
+    ).join("") + (isToday ? `<div class="left">Starts in ${fmtLeft(mins(next.start)-cur)}</div>` : "");
   } else {
     $("tvnow").innerHTML = `<span class="lab next">${pastDay?"Past day":"Done for today"}</span><h3>${list.length} ${list.length===1?"class":"classes"} held</h3><div class="left">${pastDay?fmtDate(state.date):"See you tomorrow."}</div>`;
   }
 
   $("tvlist").innerHTML = list.map(r=>{
-    const on = r===live, nx = !live && r===next && isToday;
+    const on = lives.includes(r), nx = !live && nexts.includes(r) && isToday;
     const done = isToday && r.end && cur>=mins(r.end);
     return `<div class="tvrow ${on?"on":""} ${nx?"nx":""} ${done?"done":""}">
       <div class="t">${pretty(r.start)}${r.end?`<small>to ${pretty(r.end)}</small>`:""}</div>
