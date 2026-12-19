@@ -92,9 +92,28 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;borde
 .tvrow.done{opacity:.4}
 .tvrow.on{background:#fff;color:#2a0a10}.tvrow.on span,.tvrow.on small{color:#760a1a!important}
 .tvrow.nx{outline:2px solid #fff}
-.tvempty{display:grid;place-items:center;text-align:center;font-size:clamp(22px,2.6vw,40px);color:#f0c9cf;grid-column:1/-1}
+#tv [hidden]{display:none!important}
+.tvvid{position:relative;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.tvvid iframe,.tvvid video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
+.tvbody.withvid.port{grid-template-columns:auto minmax(0,1fr)}
+.withvid.port .tvvid{height:100%;width:auto;aspect-ratio:9/16}
+.tvbody.withvid.land{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center}
+.withvid.land .tvvid{width:100%;aspect-ratio:16/9}
+.restic{width:clamp(48px,6vh,84px);height:auto}
+.tvnow.empty{gap:clamp(6px,1.2vh,14px);align-items:center;text-align:center}
+.tvnow.empty .upnext{justify-items:center;width:100%}.tvnow.empty .upnext em{justify-self:center}
+.tvnow.empty h3{font-size:clamp(30px,6.5vh,68px)}
+.upnext{margin-top:clamp(10px,2vh,24px);border-top:2px solid #f1e3e5;padding-top:clamp(12px,2vh,24px);display:grid;gap:4px}
+.upnext small{font-size:clamp(14px,1.3vw,20px);color:#5b4245;font-weight:600}
+.upnext b{font:700 clamp(24px,2.8vw,44px)/1.1 "Red Hat Display",sans-serif;color:#2a0a10}
+.upnext span{font-size:clamp(16px,1.6vw,26px);color:#760a1a;font-weight:600}
+.upnext em{font-style:normal;justify-self:start;background:#b0122b;color:#fff;border-radius:8px;padding:3px 12px;font-weight:600;font-size:clamp(14px,1.3vw,20px);margin-top:4px}
+.tvlh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px 6px;border-bottom:1px solid rgba(255,255,255,.2)}
+.tvlh b{font:700 clamp(20px,2.2vw,36px)/1.1 "Red Hat Display",sans-serif}
+.tvlh span{color:#f0c9cf;font-size:clamp(14px,1.3vw,21px);white-space:nowrap}
+.tvquiet{display:grid;place-items:center;text-align:center;height:100%;min-height:160px;border:2px dashed rgba(255,255,255,.25);border-radius:18px;padding:24px;color:#f0c9cf;font-size:clamp(18px,1.9vw,30px)}
 .tvhint{font-size:13px;color:#d9a8b0;text-align:center}
-@media(max-width:800px),(orientation:portrait){.tvbody{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px),(orientation:portrait){.tvbody,.tvbody.withvid.port,.tvbody.withvid.land{grid-template-columns:minmax(0,1fr)}.withvid.port .tvvid{height:auto;width:min(100%,46vh);justify-self:center}}
 @media(max-width:700px){
   .tvtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:center}
   .tvtop .logo img{height:52px}
@@ -146,70 +165,6 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 }
 @media(prefers-reduced-motion:no-preference){.row.now{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px var(--hot) inset}}}
-/* ---- Full screen: cards for classes in the same slot ---- */
-.tvnow .ih{display:none}
-.tvnow .bar{flex:none}
-.tvnow .item{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px)}
-.tvnow.multi{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;padding:clamp(12px,1.6vw,24px);justify-content:safe center;gap:clamp(6px,1.1vh,12px);overflow:auto}
-.tvnow.multi .lab.next{background:#fff;color:#2a0a10}
-.tvnow.multi .item{position:relative;flex:1 0 auto;background:#fff;color:#2a0a10;border-radius:18px;
-  padding:clamp(10px,1.5vh,20px) clamp(16px,2vw,30px) clamp(10px,1.5vh,20px) calc(clamp(16px,2vw,30px) + 10px);
-  justify-content:center;gap:clamp(3px,.7vh,8px);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.tvnow.multi .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--acc)}
-.tvnow.multi .ih{display:flex;align-items:center;gap:10px}
-.tvnow .idx{display:grid;place-items:center;width:clamp(26px,2.2vw,36px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#fff;font:700 clamp(14px,1.3vw,20px) "Red Hat Display",sans-serif}
-.tvnow .rm{border:2px solid var(--acc);color:var(--acc);border-radius:999px;padding:1px 12px;font-weight:600;font-size:clamp(13px,1.2vw,18px);letter-spacing:.02em}
-.tvnow.multi h3{font-size:clamp(22px,2.4vw,42px)}
-.tvnow.multi .tm{font-size:clamp(17px,1.8vw,30px);color:var(--acc)}
-.tvnow.multi .mt{font-size:clamp(14px,1.4vw,22px)}
-.tvnow.multi .nt{font-size:clamp(13px,1.2vw,19px);padding:4px 12px}
-.tvnow.multi .bar i{background:var(--acc)}
-.tvnow.multi > .foot{color:#f0c9cf}
-.split{display:flex;align-items:center;gap:12px;color:#f0c9cf;font-weight:600;font-size:clamp(13px,1.2vw,18px);text-transform:uppercase;letter-spacing:.12em}
-.split::before,.split::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
-.split span{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 14px;background:rgba(255,255,255,.08);white-space:nowrap}
-
-/* ---- Full screen: moving background ---- */
-#tv{isolation:isolate}
-#tv::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
-  background:radial-gradient(circle at 20% 25%,rgba(208,23,58,.45),transparent 35%),
-    radial-gradient(circle at 80% 75%,rgba(240,140,60,.25),transparent 35%),
-    radial-gradient(circle at 75% 20%,rgba(122,26,107,.35),transparent 30%)}
-
-/* ---- Full screen: animation ---- */
-@media(prefers-reduced-motion:no-preference){
-  #tv:not([hidden]){animation:tvIn .55s cubic-bezier(.2,.8,.2,1) both}
-  #tv::before{animation:drift 26s ease-in-out infinite alternate}
-  .tvtop>*{animation:dropIn .6s cubic-bezier(.2,.8,.2,1) both}
-  .tvtop>:nth-child(2){animation-delay:.08s}.tvtop>:nth-child(3){animation-delay:.16s}.tvtop>:nth-child(4){animation-delay:.24s}
-  .clock .colon{animation:blink 1s steps(1) infinite}
-  .tvnow>.lab{animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
-  .tvnow>.item,.tvnow>.split{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.14s + .1s)}
-  .tvnow>.foot{animation:fadeIn .6s .4s both}
-  .split::before,.split::after{animation:grow .7s calc(var(--i,0)*.14s + .2s) cubic-bezier(.2,.8,.2,1) both}
-  .tvnow.multi .item::before{animation:stripe .6s calc(var(--i,0)*.14s + .25s) cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
-  .tvrow{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.07s + .15s)}
-  .tvrow.on{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) both,glowOn 2.4s 1s ease-in-out infinite;animation-delay:calc(var(--i,0)*.07s + .15s),1s}
-  .tvrow.nx{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) both,ring 2s 1s ease-in-out infinite;animation-delay:calc(var(--i,0)*.07s + .15s),1s}
-  .tvnow .lab:not(.next)::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#fff;margin-right:.45em;vertical-align:.05em;animation:live 1.4s ease-out infinite}
-  .bar i{position:relative;overflow:hidden}
-  .bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shine 2.2s ease-in-out infinite}
-  .tvempty{animation:fadeIn .6s both}
-}
-@keyframes tvIn{from{opacity:0;transform:scale(1.03)}}
-@keyframes dropIn{from{opacity:0;transform:translateY(-16px)}}
-@keyframes riseIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
-@keyframes slideIn{from{opacity:0;transform:translateX(40px)}}
-@keyframes fadeIn{from{opacity:0}}
-@keyframes pop{from{opacity:0;transform:scale(.6)}}
-@keyframes grow{from{transform:scaleX(0)}}
-@keyframes stripe{from{transform:scaleY(0)}}
-@keyframes blink{50%{opacity:.25}}
-@keyframes live{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 .6em rgba(255,255,255,0)}}
-@keyframes shine{60%,100%{transform:translateX(100%)}}
-@keyframes glowOn{50%{box-shadow:0 0 0 4px rgba(255,255,255,.35),0 0 30px rgba(255,255,255,.25)}}
-@keyframes ring{50%{outline-color:rgba(255,255,255,.35);outline-offset:3px}}
-@keyframes drift{to{transform:translate(6%,4%) rotate(8deg)}}
 </style>
 </head>
 <body>
@@ -265,7 +220,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
       <button id="tvclose" type="button">Exit</button>
     </div>
   </div>
-  <div class="tvbody"><section class="tvnow" id="tvnow"></section><section class="tvlist" id="tvlist"></section></div>
+  <div class="tvbody"><div class="tvvid" id="tvvid" hidden></div><section class="tvnow" id="tvnow"></section><section class="tvlist" id="tvlist"></section></div>
   <div class="tvhint">← → change day · Esc to exit</div>
 </div>
 
@@ -282,6 +237,12 @@ const CONFIG = {
   TITLE: "Class Schedule",          // shown next to the logo
   SUBTITLE: "Updated automatically from the timetable sheet",
   REFRESH_MINUTES: 5,
+  // Video for the full-screen display on days with no classes.
+  // Paste a Facebook or YouTube link, or the name of a video file (e.g. "promo.mp4")
+  // uploaded next to this page. Leave it as "" for no video.
+  IDLE_VIDEO: "promo.mp4",
+  IDLE_VIDEO_SHAPE: "portrait",    // "portrait" for reels/shorts, "landscape" for normal wide videos
+  IDLE_VIDEO_SOUND: false,         // true = try to play with sound (video files only; browsers may still mute it)
   DATE_ORDER: "DMY"                // how dates like 05/11/2026 are read: "DMY" (5 Nov) or "MDY" (May 11)
 };
 /* ========================================== */
@@ -502,18 +463,59 @@ $("reload").addEventListener("click", load);
 /* ---------- Full-screen display ---------- */
 const tv = $("tv");
 const tvOpen = () => !tv.hidden;
-// Only replace HTML when it actually changes, so animations don't restart every second
-const put = (el, html) => { if(el._h===html) return false; el._h=html; el.innerHTML=html; return true };
-const fmtLeft = m => { m=Math.max(0,Math.round(m)); return m>=60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min` };
-const ACC = ["#b0122b","#d4851a","#6b2a8c","#1f7a6b","#2a5bb0"];
 function clock(){
   const n=new Date();
   const [hm,ap]=n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).split(" ");
-  const [h,m]=hm.split(":");
-  put($("clock"), `${h}<span class="colon">:</span>${m}<small>${ap}</small>`);
+  $("clock").innerHTML = `${hm}<small>${ap}</small>`;
   const d = n.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   $("tvdate").textContent = state.date===todayISO() ? d : "Today is " + d;
 }
+// The first day after `from` that has classes (looks 60 days ahead)
+/* ---------- Video for days with no classes ---------- */
+function videoEmbed(u){
+  u = (u||"").trim(); if(!u) return "";
+  if(/\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(u))
+    return `<video src="${esc(u)}" autoplay loop playsinline ${CONFIG.IDLE_VIDEO_SOUND?"":"muted"}></video>`;
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  if(yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&controls=0&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" title="Video"></iframe>`;
+  if(/facebook\.com|fb\.watch/i.test(u))
+    return `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&autoplay=true&mute=1&width=${CONFIG.IDLE_VIDEO_SHAPE==="landscape"?1280:720}" allow="autoplay; encrypted-media; picture-in-picture; web-share" title="Video"></iframe>`;
+  return "";
+}
+const hasIdleVideo = () => !!videoEmbed(CONFIG.IDLE_VIDEO);
+// Puts the video in once and leaves it playing (the display redraws every second)
+function showVideo(on){
+  const box = $("tvvid"), body = tv.querySelector(".tvbody");
+  if(on){
+    if(!box.innerHTML){
+      box.innerHTML = videoEmbed(CONFIG.IDLE_VIDEO);
+      const v = box.querySelector("video");
+      if(v) v.play().catch(()=>{ v.muted = true; v.play().catch(()=>{}) });
+    }
+    box.hidden = false;
+    body.classList.add("withvid", CONFIG.IDLE_VIDEO_SHAPE==="landscape" ? "land" : "port");
+  } else if(box.innerHTML || !box.hidden){
+    box.innerHTML = ""; box.hidden = true;
+    body.classList.remove("withvid","land","port");
+  }
+}
+
+function nextClassDay(from){
+  for(let i=1;i<=60;i++){
+    const s = addDays(from,i), l = classesOn(s).filter(passes).filter(r=>r.start).sort(byStart);
+    if(l.length) return {s, l};
+  }
+  return null;
+}
+function relDay(s){
+  const diff = Math.round((fromISO(s)-fromISO(todayISO()))/864e5);
+  return diff===0 ? "Today" : diff===1 ? "Tomorrow" : diff===-1 ? "Yesterday" : diff>1 ? `In ${diff} days` : `${-diff} days ago`;
+}
+const tvRow = (r, cls="") => `<div class="tvrow ${cls}">
+  <div class="t">${pretty(r.start)}${r.end?`<small>to ${pretty(r.end)}</small>`:""}</div>
+  <div><b>${esc(r.course)}</b><span>${[r.batch,r.who,r.room].filter(Boolean).map(esc).join(" · ")}</span></div></div>`;
+const CAL_ICON = `<svg class="restic" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="44" rx="8" fill="#f6e7ea"/><rect x="8" y="12" width="48" height="14" rx="8" fill="#b0122b"/><rect x="8" y="20" width="48" height="6" fill="#b0122b"/><rect x="18" y="6" width="6" height="12" rx="3" fill="#760a1a"/><rect x="40" y="6" width="6" height="12" rx="3" fill="#760a1a"/><path d="M23 41l6 6 12-13" fill="none" stroke="#760a1a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 function renderTV(){
   if(!tvOpen()) return;
   clock();
@@ -522,63 +524,62 @@ function renderTV(){
   const list = filtered().filter(r=>r.start);
   const filt = [state.batch, state.who].filter(Boolean).join(" · ");
   $("tvday").textContent = (isToday ? "Today's classes" : fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"})) + (filt ? " — " + filt : "");
-  // All classes running right now, and all classes sharing the next start time
-  const lives = isToday ? list.filter(r=>r.end && cur>=mins(r.start) && cur<mins(r.end)) : [];
+  const live = isToday ? list.find(r=>r.end && cur>=mins(r.start) && cur<mins(r.end)) : null;
   const next = isToday ? list.find(r=>mins(r.start)>cur) : list[0];
-  const nexts = next ? list.filter(r=>r.start===next.start) : [];
-  const live = lives[0];
   const meta = r => `<div class="mt">${r.batch?`<span><b>${esc(r.batch)}</b></span>`:""}${r.who?`<span>${esc(r.who)}</span>`:""}${r.room?`<span>${esc(r.room)}</span>`:""}</div>${r.notes?`<div class="nt">${esc(r.notes)}</div>`:""}`;
+  const fmtLeft = m => { m=Math.max(0,Math.round(m)); return m>=60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min` };
 
+  $("tvnow").classList.remove("empty");
+  const pastDay = state.date < todayISO();
+  const longDate = s => fmtDate(s,{weekday:"long",day:"numeric",month:"long"});
+
+  /* ----- A day with no classes ----- */
   if(!list.length){
-    $("tvnow").hidden = true; $("tvlist").hidden = true;
-    let e = tv.querySelector(".tvempty");
-    if(!e){ e=document.createElement("div"); e.className="tvempty"; tv.querySelector(".tvbody").appendChild(e) }
-    e.textContent = `No classes ${isToday?"today":"on "+fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"})}.`;
+    // For a past day, point to the next class from today onwards
+    const nx = nextClassDay(pastDay ? addDays(todayISO(),-1) : state.date);
+    const msg = pastDay ? "No classes were held on this day."
+      : dayName(state.date)==="Sunday" ? "Enjoy your Sunday!"
+      : isToday ? "Enjoy the day off — there's nothing on the timetable." : "Nothing is on the timetable for this day.";
+    const first = nx && nx.l[0];
+    $("tvnow").classList.add("empty");
+    $("tvnow").innerHTML = `${CAL_ICON}
+      <h3>${isToday ? "No classes today" : "No classes on " + dayName(state.date)}</h3>
+      <div class="left">${msg}</div>
+      ${first ? `<div class="upnext"><small>Next class</small><b>${esc(first.course)}</b>
+        <span>${longDate(nx.s)} · ${pretty(first.start)}${first.batch?` · ${esc(first.batch)}`:""}</span>
+        <em>${relDay(nx.s)}</em></div>`
+      : `<div class="upnext"><small>Next class</small><b>Not scheduled yet</b><span>No classes in the next 60 days.</span></div>`}`;
+    $("tvlist").innerHTML = first
+      ? `<div class="tvlh"><b>${relDay(nx.s)==="Tomorrow" ? "Tomorrow" : longDate(nx.s)}</b><span>${nx.l.length} ${nx.l.length===1?"class":"classes"}</span></div>` + nx.l.map(r=>tvRow(r)).join("")
+      : `<div class="tvquiet">New classes will appear here as soon as they're added to the schedule.</div>`;
+    $("tvlist").scrollTop = 0;
+    // With a video: video on the left, the no-classes card beside it
+    const vid = hasIdleVideo();
+    showVideo(vid); $("tvlist").hidden = vid;
     return;
   }
-  tv.querySelector(".tvempty")?.remove();
-  $("tvnow").hidden = false; $("tvlist").hidden = false;
+  showVideo(false); $("tvlist").hidden = false;
 
-  const pastDay = state.date < todayISO();
-  const group = live ? lives : (next && !pastDay ? nexts : []);
-  const multi = group.length > 1;
-  $("tvnow").classList.toggle("multi", multi);
-
-  // One card per class; when several share the slot, each gets a number, colour and room tag,
-  // with a divider between them
-  const item = (r, k, isLive) => `${k>0?`<div class="split" style="--i:${k}"><span>${isLive?"Also on now":"Also at "+pretty(r.start)}</span></div>`:""}
-    <div class="item" style="--i:${k};--acc:${ACC[k%ACC.length]}">
-      <div class="ih"><span class="idx">${k+1}</span>${r.room?`<span class="rm">${esc(r.room)}</span>`:""}</div>
-      <h3>${esc(r.course)}</h3>
-      <div class="tm">${pretty(r.start)}${r.end?" – "+pretty(r.end):""}</div>${meta(r)}
-      ${isLive?`<div class="bar"><i data-s="${mins(r.start)}" data-e="${mins(r.end)}"></i></div>
-      <div class="left"><span class="lt" data-e="${mins(r.end)}"></span> left</div>`:""}
-    </div>`;
-
-  let html;
   if(live){
-    html = `<span class="lab">On now${multi?` · ${lives.length} classes`:""}</span>` + lives.map((r,k)=>item(r,k,true)).join("")
-      + (next ? `<div class="left foot">Next: ${nexts.map(r=>esc(r.course)).join(" &amp; ")} at ${pretty(next.start)}</div>` : "");
+    const pct = (cur-mins(live.start))/(mins(live.end)-mins(live.start))*100;
+    $("tvnow").innerHTML = `<span class="lab">On now</span><h3>${esc(live.course)}</h3>
+      <div class="tm">${pretty(live.start)} – ${pretty(live.end)}</div>${meta(live)}
+      <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="left">${fmtLeft(mins(live.end)-cur)} left${next?` · Next: ${esc(next.course)} at ${pretty(next.start)}`:""}</div>`;
   } else if(next && !pastDay){
-    html = `<span class="lab next">${isToday?"Up next":"First class"}${multi?` · ${nexts.length} classes`:""}</span>` + nexts.map((r,k)=>item(r,k,false)).join("")
-      + (isToday ? `<div class="left foot">Starts in <span class="si" data-s="${mins(next.start)}"></span></div>` : "");
+    $("tvnow").innerHTML = `<span class="lab next">${isToday?"Up next":"First class"}</span><h3>${esc(next.course)}</h3>
+      <div class="tm">${pretty(next.start)}${next.end?" – "+pretty(next.end):""}</div>${meta(next)}
+      ${isToday?`<div class="left">Starts in ${fmtLeft(mins(next.start)-cur)}</div>`:""}`;
   } else {
-    html = `<span class="lab next">${pastDay?"Past day":"Done for today"}</span><div class="item"><h3>${list.length} ${list.length===1?"class":"classes"} held</h3><div class="left">${pastDay?fmtDate(state.date):"See you tomorrow."}</div></div>`;
+    $("tvnow").innerHTML = `<span class="lab next">${pastDay?"Past day":"Done for today"}</span><h3>${list.length} ${list.length===1?"class":"classes"} held</h3><div class="left">${pastDay ? fmtDate(state.date) : (()=>{ const nx=nextClassDay(state.date); return nx ? `Next class: ${esc(nx.l[0].course)}, ${relDay(nx.s)==="Tomorrow"?"tomorrow":longDate(nx.s)} at ${pretty(nx.l[0].start)}` : "No more classes scheduled yet." })()}</div>`;
   }
-  put($("tvnow"), html);
-  // Live numbers update in place every second
-  $("tvnow").querySelectorAll(".bar i").forEach(i=>{ const s=+i.dataset.s, e=+i.dataset.e; i.style.width = Math.min(100,(cur-s)/(e-s)*100).toFixed(2)+"%" });
-  $("tvnow").querySelectorAll(".lt").forEach(x=>x.textContent = fmtLeft(+x.dataset.e-cur));
-  $("tvnow").querySelectorAll(".si").forEach(x=>x.textContent = fmtLeft(+x.dataset.s-cur));
 
-  const rows = list.map((r,k)=>{
-    const on = lives.includes(r), nx = !live && nexts.includes(r) && isToday;
+  $("tvlist").innerHTML = list.map(r=>{
+    const on = r===live, nx = !live && r===next && isToday;
     const done = isToday && r.end && cur>=mins(r.end);
-    return `<div class="tvrow ${on?"on":""} ${nx?"nx":""} ${done?"done":""}" style="--i:${k}">
-      <div class="t">${pretty(r.start)}${r.end?`<small>to ${pretty(r.end)}</small>`:""}</div>
-      <div><b>${esc(r.course)}</b><span>${[r.batch,r.who,r.room].filter(Boolean).map(esc).join(" · ")}</span></div></div>`;
+    return tvRow(r, `${on?"on":""} ${nx?"nx":""} ${done?"done":""}`);
   }).join("");
-  if(put($("tvlist"), rows) && innerWidth>700){ const el=tv.querySelector(".tvrow.on, .tvrow.nx"), L=$("tvlist"); if(el) L.scrollTop = Math.max(0, el.offsetTop - L.offsetTop - 12) }
+  if(innerWidth>700){ const el=tv.querySelector(".tvrow.on, .tvrow.nx"), L=$("tvlist"); if(el) L.scrollTop = Math.max(0, el.offsetTop - L.offsetTop - 12) }
 }
 let wake=null, idleT;
 async function openTV(){
@@ -590,6 +591,7 @@ async function openTV(){
   $("tvclose").focus();
 }
 function closeTV(){
+  showVideo(false);
   tv.hidden = true; document.body.style.overflow="";
   const fe = document.fullscreenElement || document.webkitFullscreenElement;
   if(fe){ (document.exitFullscreen||document.webkitExitFullscreen).call(document) }
