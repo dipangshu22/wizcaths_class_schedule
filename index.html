@@ -100,6 +100,20 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;borde
 .tvbody.withvid.land{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center}
 .withvid.land .tvvid{width:100%;aspect-ratio:16/9}
 .restic{width:clamp(48px,6vh,84px);height:auto}
+/* Several classes at the same time */
+.tvnow.multi{justify-content:flex-start;gap:clamp(8px,1.4vh,16px);padding:clamp(16px,2.4vw,36px)}
+.mhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mhead .tm{font-size:clamp(20px,2.2vw,36px)}
+.mgrid{flex:1;min-height:0;display:grid;gap:clamp(8px,1.2vw,16px);grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(min-content,1fr);overflow:auto}
+.mgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mcard{background:#fbf2f3;border:2px solid #ecd3d7;border-radius:16px;padding:clamp(12px,1.4vw,22px);display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,.8vh,10px)}
+.tvnow.live .mcard{border-color:#b0122b}
+.mcard h4{font:700 clamp(22px,2.7vw,46px)/1.08 "Red Hat Display",sans-serif;margin:0;text-wrap:balance}
+.mcard .ct{font:700 clamp(16px,1.6vw,26px)/1.1 "Red Hat Display",sans-serif;color:#760a1a;white-space:nowrap}
+.mcard .mt{font-size:clamp(15px,1.4vw,22px)}
+.mcard .nt{font-size:clamp(14px,1.2vw,19px);padding:4px 10px}
+.mcard .bar{height:9px;margin-top:2px}
+.mcard .left{font-size:clamp(14px,1.2vw,19px)}
 .tvnow.empty{gap:clamp(6px,1.2vh,14px);align-items:center;text-align:center}
 .tvnow.empty .upnext{justify-items:center;width:100%}.tvnow.empty .upnext em{justify-self:center}
 .tvnow.empty h3{font-size:clamp(30px,6.5vh,68px)}
@@ -571,12 +585,23 @@ function renderTV(){
   const list = filtered().filter(r=>r.start);
   const filt = [state.batch, state.who].filter(Boolean).join(" · ");
   $("tvday").textContent = (isToday ? "Today's classes" : fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"})) + (filt ? " — " + filt : "");
-  const live = isToday ? list.find(r=>r.end && cur>=mins(r.start) && cur<mins(r.end)) : null;
+  // Every class running right now, and every class in the next start slot (there can be several at once)
+  const lives = isToday ? list.filter(r=>r.end && cur>=mins(r.start) && cur<mins(r.end)) : [];
+  const live = lives[0];
   const next = isToday ? list.find(r=>mins(r.start)>cur) : list[0];
+  const nexts = next ? list.filter(r=>r.start===next.start) : [];
   const meta = r => `<div class="mt">${r.batch?`<span><b>${esc(r.batch)}</b></span>`:""}${r.who?`<span>${esc(r.who)}</span>`:""}${r.room?`<span>${esc(r.room)}</span>`:""}</div>${r.notes?`<div class="nt">${esc(r.notes)}</div>`:""}`;
   const fmtLeft = m => { m=Math.max(0,Math.round(m)); return m>=60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min` };
+  const nextTxt = nexts.length>1 ? `${esc(nexts[0].course)} + ${nexts.length-1} more` : next ? esc(next.course) : "";
+  // Grid of cards used whenever 2+ classes share a slot
+  const cards = (arr, mode) => `<div class="mgrid ${arr.length>1?"c2":""}" style="${arr.length<=2?"grid-template-columns:minmax(0,1fr)":""}">` + arr.map(r=>{
+    const pct = mode==="live" ? (cur-mins(r.start))/(mins(r.end)-mins(r.start))*100 : 0;
+    return `<div class="mcard"><h4>${esc(r.course)}</h4>
+      <div class="ct">${pretty(r.start)}${r.end?" – "+pretty(r.end):""}</div>${meta(r)}
+      ${mode==="live" ? `<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="left">${fmtLeft(mins(r.end)-cur)} left</div>` : ""}</div>`;
+  }).join("") + `</div>`;
 
-  $("tvnow").classList.remove("empty");
+  $("tvnow").classList.remove("empty","multi","live");
   const pastDay = state.date < todayISO();
   const longDate = s => fmtDate(s,{weekday:"long",day:"numeric",month:"long"});
 
@@ -609,12 +634,22 @@ function renderTV(){
   }
   showVideo(false); $("tvlist").hidden = false;
 
-  if(live){
+  if(lives.length>1){
+    $("tvnow").classList.add("multi","live");
+    $("tvnow").innerHTML = `<div class="mhead"><span class="lab">On now · ${lives.length} classes</span></div>
+      ${cards(lives,"live")}
+      ${next?`<div class="left">Next: ${nextTxt} at ${pretty(next.start)}</div>`:""}`;
+  } else if(live){
     const pct = (cur-mins(live.start))/(mins(live.end)-mins(live.start))*100;
     $("tvnow").innerHTML = `<span class="lab">On now</span><h3>${esc(live.course)}</h3>
       <div class="tm">${pretty(live.start)} – ${pretty(live.end)}</div>${meta(live)}
       <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <div class="left">${fmtLeft(mins(live.end)-cur)} left${next?` · Next: ${esc(next.course)} at ${pretty(next.start)}`:""}</div>`;
+      <div class="left">${fmtLeft(mins(live.end)-cur)} left${next?` · Next: ${nextTxt} at ${pretty(next.start)}`:""}</div>`;
+  } else if(next && !pastDay && nexts.length>1){
+    $("tvnow").classList.add("multi");
+    $("tvnow").innerHTML = `<div class="mhead"><span class="lab next">${isToday?"Up next":"First classes"} · ${nexts.length} classes</span></div>
+      ${cards(nexts,"next")}
+      ${isToday?`<div class="left">Starts in ${fmtLeft(mins(next.start)-cur)}</div>`:""}`;
   } else if(next && !pastDay){
     $("tvnow").innerHTML = `<span class="lab next">${isToday?"Up next":"First class"}</span><h3>${esc(next.course)}</h3>
       <div class="tm">${pretty(next.start)}${next.end?" – "+pretty(next.end):""}</div>${meta(next)}
@@ -624,7 +659,7 @@ function renderTV(){
   }
 
   $("tvlist").innerHTML = list.map(r=>{
-    const on = r===live, nx = !live && r===next && isToday;
+    const on = lives.includes(r), nx = !lives.length && nexts.includes(r) && isToday;
     const done = isToday && r.end && cur>=mins(r.end);
     return tvRow(r, `${on?"on":""} ${nx?"nx":""} ${done?"done":""}`);
   }).join("");
